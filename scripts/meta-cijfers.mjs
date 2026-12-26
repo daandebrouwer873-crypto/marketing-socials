@@ -21,8 +21,14 @@ export async function haalPagina(token) {
   const data = await antwoord.json().catch(() => ({}));
   if (!antwoord.ok || data.error) {
     const fout = data.error || {};
-    const verlopen = fout.code === 190 ? ' Het token is verlopen of ingetrokken: maak een nieuw paginatoken.' : '';
-    throw new Error(`Meta weigert (${fout.code ?? antwoord.status}): ${fout.message ?? 'onbekende fout'}.${verlopen}`);
+    let hulp = '';
+    if (fout.code === 190) {
+      hulp = ' Het token is verlopen of ingetrokken: maak een nieuw paginatoken en verleng eerst het gebruikerstoken,'
+        + ' anders verloopt het na een paar uur weer (README, stap 6).';
+    } else if (fout.code === 100 && /followers_count/.test(fout.message ?? '')) {
+      hulp = ' Waarschijnlijk is dit een gebruikerstoken: gebruik het access_token van de pagina uit me/accounts (README, stap 6).';
+    }
+    throw new Error(`Meta weigert (${fout.code ?? antwoord.status}): ${fout.message ?? 'onbekende fout'}.${hulp}`);
   }
   return data;
 }

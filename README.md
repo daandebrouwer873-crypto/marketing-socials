@@ -114,11 +114,19 @@ Zonder token doet de workflow niets.
 1. Maak op [developers.facebook.com](https://developers.facebook.com) een app van het type
    **Business**, gekoppeld aan het bedrijfsportfolio van Pellens. De app blijft in ontwikkelmodus;
    app review is niet nodig, want hij leest alleen de eigen pagina's van de beheerder.
-2. In de [Graph API Explorer](https://developers.facebook.com/tools/explorer): kies de app, vraag een
-   gebruikerstoken met `pages_show_list`, `pages_read_engagement`, `instagram_basic` en
-   `business_management`, verleng hem in de Access Token Tool en vraag daarna
-   `me/accounts?fields=name,access_token,instagram_business_account` op. Het `access_token` per
-   pagina is een paginatoken dat niet verloopt.
+2. Maak het paginatoken. **Sla het verlengen niet over**: zonder die stap werkt het token wel, maar
+   verloopt het na een paar uur. Dat ging op 16 en 19 oktober 2026 mis.
+   1. Open de [Graph API Explorer](https://developers.facebook.com/tools/explorer), kies de app en maak een
+      gebruikerstoken met `pages_show_list`, `pages_read_engagement`, `instagram_basic` en
+      `business_management`. Voor het plaatsen (stap 8) ook `instagram_content_publish` en
+      `pages_manage_posts`.
+   2. Plak dat token in de [Access Token Debugger](https://developers.facebook.com/tools/debug/accesstoken/),
+      klik onderaan op **Extend Access Token** en kopieer het nieuwe, lange token.
+   3. Plak het lange token in de Graph API Explorer bij **Access Token** en vraag
+      `me/accounts?fields=name,access_token,instagram_business_account` op. Kopieer het `access_token`
+      dat bij de pagina staat, niet het gebruikerstoken zelf.
+   4. Controleer dat paginatoken in de Access Token Debugger: bij **Type** staat **Page** en bij
+      **Expires** staat **Never**. Staat er een tijd, begin dan opnieuw bij het verlengen.
 3. Zet in GitHub onder **Settings → Secrets and variables → Actions** deze geheimen:
 
    | Naam | Waarde |
@@ -130,7 +138,8 @@ Zonder token doet de workflow niets.
 4. Start de eerste keer zelf: **Actions → Meta-cijfers → Run workflow**.
 
 Faalt de workflow (verlopen token, ander wachtwoord, beheerdersrol kwijt), dan mailt GitHub. Maak dan
-een nieuw paginatoken en vervang het geheim. GitHub zet geplande workflows uit als er 60 dagen niets
+een nieuw paginatoken (punt 2), vervang het geheim en start daarna **Meta-cijfers** en
+**Plaatsen-functie** met de hand: die laatste geeft het nieuwe token door aan Supabase. GitHub zet geplande workflows uit als er 60 dagen niets
 in de repository verandert; aanzetten kan onder Actions met één klik.
 
 ### 7. Google-profielcijfers en reviews vanzelf ophalen

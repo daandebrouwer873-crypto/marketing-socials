@@ -81,7 +81,15 @@ test('een verlopen token geeft een duidelijke fout, de andere bron gaat door', a
   const { rijen, fouten } = await draai(env({ META_TOKEN_PELLENS: 'oud', META_TOKEN_BROUWERIJ: 'token-brouwerij' }), log, WOENSDAG);
   assert.deepEqual(rijen.map(r => r.metric), ['ig_volgers_brouwerij']);
   assert.equal(fouten.length, 1);
-  assert.match(fouten[0], /^Pellens: Meta weigert \(190\).*verlopen/);
+  assert.match(fouten[0], /^Pellens: Meta weigert \(190\).*verlopen.*verleng eerst het gebruikerstoken/);
+});
+
+test('een gebruikerstoken in plaats van een paginatoken geeft uitleg', async () => {
+  globalThis.fetch = async () => Response.json(
+    { error: { message: '(#100) Tried accessing nonexisting field (followers_count)', code: 100 } }, { status: 400 });
+  const { fouten } = await draai(env({ META_TOKEN_PELLENS: 'gebruiker' }), log, WOENSDAG);
+  assert.equal(fouten.length, 1);
+  assert.match(fouten[0], /^Pellens: Meta weigert \(100\).*gebruikerstoken.*me\/accounts/);
 });
 
 test('ontbrekende Supabase-sleutel of geweigerde opslag is een fout', async () => {
